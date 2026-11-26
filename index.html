@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWARAJ AI IMAGE STUDIO</title>
+<script src="https://js.puter.com/v2/"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b16;color:#eafaff;font-family:Arial,sans-serif}
+header{padding:22px 16px;text-align:center;border-bottom:1px solid #123c50}
+h1{font-size:25px;color:#00eaff;letter-spacing:2px;margin:5px}
+header p{color:#8baebb;font-size:12px}
+main{max-width:720px;margin:25px auto;padding:16px}
+.panel{background:#0b1929;border:1px solid #16465b;border-radius:18px;padding:20px}
+label{display:block;margin:16px 0 8px;color:#9deeff;font-size:13px}
+textarea,select{width:100%;background:#06111e;border:1px solid #24516a;border-radius:10px;padding:14px;color:white;font-size:15px;outline:none}
+textarea{height:125px;resize:vertical}
+button{width:100%;padding:14px;margin-top:13px;border-radius:12px;border:1px solid #00eaff;background:transparent;color:#00eaff;font-size:15px;font-weight:bold;cursor:pointer;transition:.2s}
+button:active{transform:scale(.96);background:#073b4b}
+button.primary{background:#00d9ed;color:#00121a}
+button:disabled{opacity:.5}
+#status{margin-top:15px;text-align:center;color:#9deeff;font-size:13px}
+#preview{width:100%;margin-top:18px;border-radius:12px;display:none}
+#download{display:none}
+.note{font-size:12px;color:#7897a9;line-height:1.6;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+<h1>SWARAJ AI IMAGE STUDIO</h1>
+<p>AI IMAGE GENERATOR • POWERED BY PUTER</p>
+</header>
+<main>
+<div class="panel">
+<h2>✨ Create AI Image</h2>
+<label>Describe your image</label>
+<textarea id="prompt" placeholder="A cinematic photorealistic Indian male influencer, stylish black outfit, neon city background, ultra detailed, 4K..."></textarea>
+
+<label>Image style</label>
+<select id="style">
+<option>Photorealistic</option>
+<option>3D Cartoon</option>
+<option>Cinematic</option>
+<option>Anime</option>
+<option>Fantasy</option>
+</select>
+
+<button id="login" onclick="login()">SIGN IN WITH PUTER</button>
+<button class="primary" id="generate" onclick="generate()">⚡ GENERATE IMAGE</button>
+<div id="status">Sign in with Puter before generating.</div>
+<img id="preview" alt="Generated image preview">
+<button id="download" onclick="downloadImage()">⬇ DOWNLOAD IMAGE</button>
+<p class="note">Puter account required. Image generation availability and usage depend on your Puter account and the selected model. Never share your password or API credentials.</p>
+</div>
+</main>
+<script>
+let currentImage=null;
+let signedIn=false;
+
+function status(t){document.getElementById("status").textContent=t;}
+
+async function login(){
+ try{
+  status("Opening Puter sign in...");
+  await puter.auth.signIn();
+  signedIn=true;
+  status("Sign in successful. Ready to generate!");
+ }catch(e){
+  status("Login error: "+(e.message||e));
+ }
+}
+
+async function generate(){
+ const prompt=document.getElementById("prompt").value.trim();
+ if(!prompt){status("Please enter an image description.");return;}
+ const btn=document.getElementById("generate");
+ btn.disabled=true;
+ document.getElementById("preview").style.display="none";
+ document.getElementById("download").style.display="none";
+ try{
+  status("Checking Puter account...");
+  if(!signedIn){
+   signedIn=await puter.auth.isSignedIn();
+  }
+  if(!signedIn){
+   status("Please sign in with Puter first.");
+   return;
+  }
+  const style=document.getElementById("style").value;
+  const fullPrompt=style+" style, "+prompt+", high quality, detailed composition";
+  status("Generating image. Please wait...");
+  const img=await puter.ai.txt2img(fullPrompt);
+  const preview=document.getElementById("preview");
+  preview.src=img.src;
+  preview.style.display="block";
+  currentImage=img.src;
+  document.getElementById("download").style.display="block";
+  status("Image generated successfully!");
+ }catch(e){
+  status("Error: "+(e.message||e));
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function downloadImage(){
+ if(!currentImage)return;
+ try{
+  const a=document.createElement("a");
+  a.href=currentImage;
+  a.download="swaraj-ai-image.png";
+  a.click();
+ }catch(e){status("Download error: "+e.message);}
+}
+</script>
+</body>
+</html>
